@@ -482,10 +482,16 @@ function ExploreView() {
 
 // ---------- モンスター詳細 ----------
 
+// 手紙の読み書きができる範囲（モンスターの場所からこの距離以内）
+const LETTER_RANGE_METERS = 50;
+
 function MonsterDetailView({ id }: { id: string }) {
   const [monster, setMonster] = useState<Monster | null>(null);
   const [letters, setLetters] = useState<Letter[]>([]);
   const [state, setState] = useState<"loading" | "ok" | "notfound">("loading");
+  // 現在地チェック: checking=確認中 / within=範囲内 / far=範囲外 / blocked=位置情報を取得できない
+  const [access, setAccess] = useState<"checking" | "within" | "far" | "blocked">("checking");
+  const [dist, setDist] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -506,6 +512,29 @@ function MonsterDetailView({ id }: { id: string }) {
     setState("loading");
     load();
   }, [load]);
+
+  // 現在地とモンスターの距離を判定する（位置情報は端末内でのみ使い、送信・保存しません）
+  const checkLocation = useCallback(() => {
+    if (!monster) return;
+    if (!navigator.geolocation) {
+      setAccess("blocked");
+      return;
+    }
+    setAccess("checking");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const d = distanceMeters(pos.coords.latitude, pos.coords.longitude, monster.lat, monster.lng);
+        setDist(d);
+        setAccess(d <= LETTER_RANGE_METERS ? "within" : "far");
+      },
+      () => setAccess("blocked"),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+    );
+  }, [monster]);
+
+  useEffect(() => {
+    if (monster) checkLocation();
+  }, [monster, checkLocation]);
 
   if (state === "loading") return <p className="muted">読み込んでいます…</p>;
   if (state === "notfound" || !monster) {
@@ -538,18 +567,51 @@ function MonsterDetailView({ id }: { id: string }) {
 
       <p className="profile">{monster.profile}</p>
       <p className="muted">
-        手紙 {letters.length}通 ・{" "}
+        {access === "within" && <>手紙 {letters.length}通 ・ </>}
         <a href={mapsUrl} target="_blank" rel="noreferrer">
           この場所への道順
         </a>
       </p>
       {/* 将来の拡張ポイント: ここにAR表示コンポーネントを追加できます（現在は未実装）。 */}
 
-      <h2 id="read">手紙を読む</h2>
-      <LettersList letters={letters} />
+      {access === "within" ? (
+        <>
+          <h2 id="read">手紙を読む</h2>
+          <LettersList letters={letters} />
 
-      <h2 id="write">手紙を書く</h2>
-      <LetterForm monsterId={monster.id} monsterName={monster.name} onPosted={load} />
+          <h2 id="write">手紙を書く</h2>
+          <LetterForm monsterId={monster.id} monsterName={monster.name} onPosted={load} />
+        </>
+      ) : (
+        <div>
+          <h2>手紙は現地で</h2>
+          {access === "checking" && <p className="muted">現在地を確認しています…</p>}
+          {access === "far" && (
+            <p>
+              手紙は、{monster.place_name}の近く（{LETTER_RANGE_METERS}m以内）に行くと、読んだり置いたりできます。
+              {dist !== null && (
+                <>
+                  <br />
+                  いまはこの場所から約{formatDistance(dist)}のところにいます。
+                </>
+              )}
+            </p>
+          )}
+          {access === "blocked" && (
+            <p>
+              手紙の読み書きには現在地の確認が必要です。ブラウザの位置情報を許可してから、下のボタンで再確認してください。
+            </p>
+          )}
+          {access !== "checking" && (
+            <p>
+              <button type="button" onClick={checkLocation}>
+                現在地を確認する
+              </button>
+            </p>
+          )}
+          <p className="note">現在地はこの端末の中だけで使われ、サーバーへ送信・保存されることはありません。</p>
+        </div>
+      )}
     </div>
   );
 }
