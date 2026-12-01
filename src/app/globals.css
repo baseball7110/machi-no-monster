@@ -1,0 +1,100 @@
+:root {
+  --text: #33332e;
+  --muted: #7a7a70;
+  --border: #e3e3dc;
+  --bg: #ffffff;
+  --soft: #f6f6f2;
+  --accent: #5f7263;
+  --danger: #a44a3f;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.site-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.site-title { color: var(--text); font-weight: 600; letter-spacing: 0.08em; }
+.site-header nav { display: flex; gap: 20px; font-size: 14px; }
+
+.container { max-width: 680px; margin: 0 auto; padding: 24px 20px 64px; }
+.site-footer { border-top: 1px solid var(--border); padding: 24px 20px 40px; color: var(--muted); font-size: 13px; max-width: 680px; margin: 0 auto; }
+
+h1 { font-size: 26px; font-weight: 600; letter-spacing: 0.04em; margin: 16px 0 8px; }
+h2 { font-size: 19px; font-weight: 600; margin: 40px 0 12px; }
+h3 { font-size: 16px; font-weight: 600; margin: 28px 0 8px; }
+
+.lead { color: #55554c; margin-bottom: 8px; }
+.muted { color: var(--muted); font-size: 14px; }
+.note { color: var(--muted); font-size: 13px; }
+.error-text { color: var(--danger); }
+.success-text { color: var(--accent); }
+
+.monster-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 560px) { .monster-grid { grid-template-columns: 1fr 1fr; } }
+
+.monster-card {
+  display: flex; gap: 14px; align-items: center;
+  border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  background: var(--bg); color: var(--text);
+}
+.monster-card:hover { text-decoration: none; background: var(--soft); }
+.monster-card .card-name { font-weight: 600; }
+.monster-card .card-place { color: var(--muted); font-size: 13px; }
+
+.simple-list { list-style: none; padding: 0; margin: 0; }
+.simple-list li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+
+.letters-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.letter-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--soft); }
+.letter-body { margin: 0 0 8px; white-space: pre-wrap; word-break: break-word; }
+
+.letter-form { display: grid; gap: 12px; margin-top: 12px; }
+.letter-form label { display: grid; gap: 4px; font-size: 14px; }
+.letter-form input, .letter-form textarea {
+  font: inherit; padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: 8px; background: #fff; width: 100%;
+}
+.checkbox-row { display: flex !important; flex-direction: row; align-items: center; gap: 8px; }
+.checkbox-row input { width: auto; }
+
+button {
+  font: inherit; cursor: pointer; border: none; border-radius: 999px;
+  background: var(--accent); color: #fff; padding: 10px 22px; min-height: 44px;
+}
+button:disabled { opacity: 0.5; cursor: default; }
+.subtle-button { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+.text-button { background: none; color: var(--muted); padding: 4px 0; min-height: auto; font-size: 13px; }
+.text-button.danger { color: var(--danger); }
+
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.row-gap { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.admin-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+.map-fallback-list { list-style: none; padding: 0; margin: 8px 0 0; font-size: 14px; }
+.map-fallback-list li { padding: 4px 0; }
+
+.monster-pin {
+  background: #fff; border: 1px solid var(--accent); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--accent); font-weight: 600;
+}
+.monster-pin span { line-height: 34px; text-align: center; display: block; }
+
+.detail-head { display: flex; gap: 20px; align-items: center; margin: 16px 0; }
+.profile { white-space: pre-wrap; }
