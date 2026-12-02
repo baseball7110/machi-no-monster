@@ -34,11 +34,13 @@ type Route =
   | { view: "home" }
   | { view: "explore" }
   | { view: "monster"; id: string }
+  | { view: "sankaku" }
   | { view: "admin" };
 
 function parseHash(): Route {
   const h = window.location.hash.replace(/^#\/?/, "");
   if (h === "explore") return { view: "explore" };
+  if (h === "sankaku") return { view: "sankaku" };
   if (h === "admin") return { view: "admin" };
   if (h.startsWith("monster/")) return { view: "monster", id: decodeURIComponent(h.slice(8)) };
   return { view: "home" };
@@ -457,6 +459,16 @@ function HomeView() {
         <p className="muted">まだモンスターがいません。運営者が管理画面から登録できます。</p>
       )}
       {!loaded && <p className="muted">読み込んでいます…</p>}
+
+      <h2>サイトへのご意見・ご要望</h2>
+      <a href="#/sankaku" className="sankaku-card">
+        <SankakuAvatar size={64} />
+        <span>
+          <span className="card-name">サンカク</span>
+          <br />
+          <span className="card-place">このサイトへの要望や感想は、どこからでも送れます</span>
+        </span>
+      </a>
     </div>
   );
 }
@@ -892,6 +904,66 @@ function AdminView() {
   );
 }
 
+// ---------- サンカク（サイトへの要望・感想） ----------
+
+// GoogleフォームのURL。フォーム作成後にここへ貼ります（空の間は「準備中」表示）。
+const SANKAKU_FORM_URL =
+  "https://docs.google.com/forms/d/e/1FAIpQLSe91wvOB8NRaPtk4hu3vv20tgBMWbW9klAby0yMhTjFCO1W1g/viewform";
+
+function SankakuAvatar({ size = 96 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" role="img" aria-label="サンカク">
+      <path d="M50 12 L90 84 L10 84 Z" fill="#f0dfba" stroke="#b08d3e" strokeWidth="2.5" strokeLinejoin="round" />
+      <circle cx="42" cy="62" r="3.5" fill="#4a4a44" />
+      <circle cx="58" cy="62" r="3.5" fill="#4a4a44" />
+      <path d="M44 72 Q50 76 56 72" stroke="#4a4a44" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function SankakuView() {
+  return (
+    <div className="sankaku-page">
+      <div className="detail-head">
+        <SankakuAvatar size={110} />
+        <div>
+          <h1>サンカク</h1>
+          <p className="muted">サイトの案内役</p>
+        </div>
+      </div>
+
+      <p className="profile">
+        ぼくはサンカク。「参画」のサンカクです。
+        モンスターたちと違って、場所にはいません。その代わり、このサイトへの要望や感想を、どこからでも受け取っています。
+        「こんなモンスターがいたら」「この場所にも置いてほしい」「ここが分かりにくかった」——そういう声を聞かせてください。
+      </p>
+
+      <h2>要望・感想を送る</h2>
+      {SANKAKU_FORM_URL ? (
+        <>
+          <p>
+            下のボタンからフォーム（Googleフォーム）が開きます。名前やメールアドレスを書く必要はありません。
+          </p>
+          <p>
+            <a href={SANKAKU_FORM_URL} target="_blank" rel="noreferrer">
+              <button type="button">フォームを開く</button>
+            </a>
+          </p>
+        </>
+      ) : (
+        <p className="muted">フォームは準備中です。もう少しお待ちください。</p>
+      )}
+      <p className="note">
+        いただいた声は運営者が読みます。個別の返信はできませんが、今後の改善に使わせていただきます。
+        特定のモンスターへの手紙は、各モンスターのページから置いてください。
+      </p>
+      <p>
+        <a href="#/">ホームへ戻る</a>
+      </p>
+    </div>
+  );
+}
+
 // ---------- ルート ----------
 
 export default function Page() {
@@ -912,6 +984,8 @@ export default function Page() {
       return <ExploreView />;
     case "monster":
       return <MonsterDetailView key={route.id} id={route.id} />;
+    case "sankaku":
+      return <SankakuView />;
     case "admin":
       return <AdminView />;
     default:

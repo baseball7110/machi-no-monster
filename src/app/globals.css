@@ -98,3 +98,18 @@ button:disabled { opacity: 0.5; cursor: default; }
 
 .detail-head { display: flex; gap: 20px; align-items: center; margin: 16px 0; }
 .profile { white-space: pre-wrap; }
+
+/* サンカク専用（他の画面と色味を変えて区別する） */
+.sankaku-card {
+  display: flex; gap: 14px; align-items: center;
+  border: 1px solid #e8dcc0; border-radius: 12px; padding: 16px;
+  background: #faf3e2; color: var(--text);
+}
+.sankaku-card:hover { text-decoration: none; background: #f6ecd4; }
+.sankaku-card .card-name { font-weight: 600; }
+.sankaku-card .card-place { color: var(--muted); font-size: 13px; }
+.sankaku-page {
+  background: #faf3e2; border: 1px solid #e8dcc0; border-radius: 16px;
+  padding: 8px 20px 28px; margin-top: 8px;
+}
+.sankaku-page button { background: #a97f2f; }
